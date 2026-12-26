@@ -24,7 +24,7 @@ except ImportError as e:
 
 
 def get_inode(file):
-    #  type: (str) -> int
+    # type: (str) -> int
     return os.stat(file).st_ino
 
 

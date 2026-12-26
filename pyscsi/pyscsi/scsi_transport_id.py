@@ -66,7 +66,7 @@ def unmarshall_transport_id(data: bytearray) -> Dict[str, Any]:
         elif _r["tpid_format"] == 1:
             # ISCSI NAME is not null-terminated, but ISCSI INITIATOR SESSION ID is.
             _full_str = data[4 : _al + 4].decode("utf-8").rstrip("\0")
-            (_r["iscsi_name"], _r["iscsi_initiator_session_id"]) = _full_str.split(
+            _r["iscsi_name"], _r["iscsi_initiator_session_id"] = _full_str.split(
                 ",i,0x"
             )
         else:

@@ -19,8 +19,8 @@ from tests.mock_device import MockDevice, MockSCSI
 
 class CdbPersistentreserveoutTest(unittest.TestCase):
     def test_main(self) -> None:
-        key1_data = bytearray(b"\x00\x00\x00\x00\xDE\xAD\xBE\xEF")
-        key2_data = bytearray(b"\xAB\xCD\xEF\xAA\xBB\xCC\xDD\xEE")
+        key1_data = bytearray(b"\x00\x00\x00\x00\xde\xad\xbe\xef")
+        key2_data = bytearray(b"\xab\xcd\xef\xaa\xbb\xcc\xdd\xee")
         key1_value = 0xDEADBEEF
         key2_value = 0xABCDEFAABBCCDDEE
 
