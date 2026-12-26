@@ -2,12 +2,12 @@
 
 # Copyright (C) 2014 by Ronnie Sahlberg<ronniesahlberg@gmail.com>
 # Copyright (C) 2015 by Markus Rosjat<markus.rosjat@gmail.com>
-# SPDX-FileCopyrightText: 2014 The python-scsi Authors
+# SPDX-FileCopyrightText: 2014-2026 The python-scsi Authors
 #
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
-from pyscsi.pyscsi.scsi_opcode import OpCode
-from pyscsi.utils.enum import Enum
+from pyscsi.pyscsi.scsi_opcode import OpCode, OpcodeTable
+from pyscsi.utils.table import ValueTable
 
 # Dictionaries to define service actions and there values
 #
@@ -217,7 +217,7 @@ sbc_opcodes = {
     "RECEIVE_COPY_RESULTS": OpCode("RECEIVE_COPY_RESULTS", 0x84, {}),
     "RECEIVE_DIAGNOSTIC_RESULTS": OpCode("RECEIVE_DIAGNOSTIC_RESULTS", 0x1C, {}),
     "REDUNDANCY_GROUP_IN": OpCode("REDUNDANCY_GROUP_IN", 0xBA, {}),
-    "REDUNDANCY_GROUP_OUT": OpCode("REDUNDANCY_GROUP_OT", 0xBB, {}),
+    "REDUNDANCY_GROUP_OUT": OpCode("REDUNDANCY_GROUP_OUT", 0xBB, {}),
     "REPORT_LUNS": OpCode("REPORT_LUNS", 0xA0, {}),
     "REQUEST_SENSE": OpCode("REQUEST_SENSE", 0x03, {}),
     "SANITIZE": OpCode(
@@ -244,7 +244,7 @@ sbc_opcodes = {
     "VERIFY_12": OpCode("VERIFY_12", 0xAF, {}),
     "VERIFY_16": OpCode("VERIFY_16", 0x8F, {}),
     "VOLUME_SET_IN": OpCode("VOLUME_SET_IN", 0xBE, {}),
-    "VOLUME_SET_OUT": OpCode("VOLUME_SET_IN", 0xBF, {}),
+    "VOLUME_SET_OUT": OpCode("VOLUME_SET_OUT", 0xBF, {}),
     "WRITE_6": OpCode("WRITE_6", 0x0A, {}),
     "WRITE_10": OpCode("WRITE_10", 0x2A, {}),
     "WRITE_12": OpCode("WRITE_12", 0xAA, {}),
@@ -462,17 +462,17 @@ action_codes = {""}
 
 """
 ------------------------------------------------------------------------------
-Instantiate the Enum Objects
+Instantiate the tables
 ------------------------------------------------------------------------------
 """
 
-SCSI_STATUS = Enum(scsi_status)
+SCSI_STATUS = ValueTable(scsi_status)
 
-spc = Enum(spc_opcodes)
-sbc = Enum(sbc_opcodes)
-ssc = Enum(ssc_opcodes)
-smc = Enum(smc_opcodes)
-mmc = Enum(mmc_opcodes)
+spc = OpcodeTable(spc_opcodes)
+sbc = OpcodeTable(sbc_opcodes)
+ssc = OpcodeTable(ssc_opcodes)
+smc = OpcodeTable(smc_opcodes)
+mmc = OpcodeTable(mmc_opcodes)
 
 """
 ------------------------------------------------------------------------------
@@ -501,14 +501,14 @@ opcodes = {
     "WRITE_SAME_16": 0x93,
 }
 
-OPCODE = Enum(opcodes)
+OPCODE = ValueTable(opcodes)
 
 service_action_ins = {
     "READ_CAPACITY_16": 0x10,
     "GET_LBA_STATUS": 0x12,
 }
 
-SERVICE_ACTION_IN = Enum(service_action_ins)
+SERVICE_ACTION_IN = ValueTable(service_action_ins)
 
 """
 ------------------------------------------------------------------------------

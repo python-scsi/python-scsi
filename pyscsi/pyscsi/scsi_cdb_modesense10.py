@@ -2,37 +2,38 @@
 
 # Copyright (C) 2015 by Markus Rosjat<markus.rosjat@gmail.com>
 # Copyright (C) 2015 by Ronnie Sahlberg<ronniesahlberg@gmail.com>
-# SPDX-FileCopyrightText: 2014 The python-scsi Authors
+# SPDX-FileCopyrightText: 2014-2026 The python-scsi Authors
 #
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
+from typing import TYPE_CHECKING, Any, ClassVar, Dict, List, Optional
+
 import pyscsi.pyscsi.scsi_enum_modesense as modesense_enums
 from pyscsi.pyscsi.scsi_command import SCSICommand
+from pyscsi.utils.typedefs import CheckDict
+
+if TYPE_CHECKING:
+    from pyscsi.pyscsi.scsi_opcode import OpCode
+
 from pyscsi.utils.converter import (
     decode_bits,
     encode_dict,
     scsi_ba_to_int,
     scsi_int_to_ba,
 )
+from pyscsi.utils.table import BitsTable, ValueTable
 
 #
 # SCSI ModeSense10 command and definitions
 #
 
-# we get a generator for all modeselect10 enums, so we can add them to the class
-_enums = (
-    (key, modesense_enums.__dict__[key])
-    for key in modesense_enums.__dict__.keys()
-    if key in modesense_enums.__all__ and key not in ["MODESENSE6"]
-)
 
-
-class ModeSense10(SCSICommand):
+class ModeSense10(SCSICommand[Dict[str, Any]]):
     """
     A class to hold information from a modesense10 command
     """
 
-    _cdb_bits = {
+    _cdb_bits: CheckDict = {
         "opcode": [0xFF, 0],
         "dbd": [0x08, 1],
         "pc": [0xC0, 2],
@@ -42,12 +43,20 @@ class ModeSense10(SCSICommand):
         "llbaa": [0x10, 1],
     }
 
-    for enum in _enums:
-        setattr(SCSICommand, enum[0], enum[1])
+    PC: ClassVar[ValueTable] = modesense_enums.PC
+    PAGE_CODE: ClassVar[ValueTable] = modesense_enums.PAGE_CODE
+    MODESENSE10: ClassVar[BitsTable] = modesense_enums.MODESENSE10
 
     def __init__(
-        self, opcode, page_code, sub_page_code=0, llbaa=0, dbd=0, pc=0, alloclen=96
-    ):
+        self,
+        opcode: "OpCode",
+        page_code: int,
+        sub_page_code: int = 0,
+        llbaa: int = 0,
+        dbd: int = 0,
+        pc: int = 0,
+        alloclen: int = 96,
+    ) -> None:
         """
         initialize a new instance
 
@@ -72,15 +81,15 @@ class ModeSense10(SCSICommand):
         )
 
     @classmethod
-    def unmarshall_datain(cls, data):
+    def unmarshall_datain(cls, data: bytearray) -> Dict[str, Any]:
         """
         Unmarshall the ModeSense10 datain.
 
         :param data: a byte array
         :return result: a dict
         """
-        result = {}
-        _mps = []
+        result: Dict[str, Any] = {}
+        _mps: List[Any] = []
         decode_bits(data[0:8], cls.MODESENSE10.mode_parameter_header_bits, result)
 
         _bdl = scsi_ba_to_int(data[6:8])
@@ -88,7 +97,7 @@ class ModeSense10(SCSICommand):
 
         data = data[8 + _bdl :]
 
-        _r = {}
+        _r: Dict[str, Any] = {}
         if not data[0] & 0x40:
             decode_bits(data, cls.MODESENSE10.page_zero_bits, _r)
             data = data[2:]
@@ -113,7 +122,7 @@ class ModeSense10(SCSICommand):
         return result
 
     @classmethod
-    def marshall_datain(cls, data):
+    def marshall_datain(cls, data: Dict[str, Any]) -> bytearray:
         """
         Marshall the ModeSense10 datain.
 
@@ -159,22 +168,21 @@ class ModeSense10(SCSICommand):
         return result
 
 
-class ModeSelect10(SCSICommand):
+class ModeSelect10(SCSICommand[Dict[str, Any]]):
     """
     A class to hold information from a ModeSelect10 command
     """
 
-    _cdb_bits = {
+    _cdb_bits: CheckDict = {
         "opcode": [0xFF, 0],
         "pf": [0x10, 1],
         "sp": [0x01, 1],
         "parameter_list_length": [0xFFFF, 7],
     }
 
-    for enum in _enums:
-        setattr(SCSICommand, enum[0], enum[1])
-
-    def __init__(self, opcode, data, pf=1, sp=0):
+    def __init__(
+        self, opcode: "OpCode", data: Dict[str, Any], pf: int = 1, sp: int = 0
+    ) -> None:
         """
         initialize a new instance
 
@@ -188,7 +196,6 @@ class ModeSelect10(SCSICommand):
         SCSICommand.__init__(self, opcode, len(_d), 0)
         self.dataout = _d
         self.cdb = self.build_cdb(
-            10,
             opcode=self.opcode.value,
             pf=pf,
             sp=sp,
@@ -196,7 +203,7 @@ class ModeSelect10(SCSICommand):
         )
 
     @staticmethod
-    def unmarshall_datain(data):
+    def unmarshall_datain(data: bytearray) -> None:
         """
         wrapper method for unmarshall_datain method.
 
@@ -206,7 +213,7 @@ class ModeSelect10(SCSICommand):
         return None
 
     @staticmethod
-    def marshall_dataout(data):
+    def marshall_dataout(data: Dict[str, Any]) -> bytearray:
         """
         Marshall the ModeSelect6 dataout.
 

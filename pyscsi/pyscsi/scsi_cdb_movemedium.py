@@ -1,18 +1,23 @@
 # coding: utf-8
 
 # Copyright (C) 2014 by Ronnie Sahlberg<ronniesahlberg@gmail.com>
-# SPDX-FileCopyrightText: 2014 The python-scsi Authors
+# SPDX-FileCopyrightText: 2014-2026 The python-scsi Authors
 #
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
+from typing import TYPE_CHECKING, Any, Dict
+
 from pyscsi.pyscsi.scsi_command import SCSICommand
+
+if TYPE_CHECKING:
+    from pyscsi.pyscsi.scsi_opcode import OpCode
 
 #
 # SCSI MoveMedium command and definitions
 #
 
 
-class MoveMedium(SCSICommand):
+class MoveMedium(SCSICommand[Dict[str, Any]]):
     """
     A class to hold information from a MoveMedium command to a scsi device
     """
@@ -25,7 +30,9 @@ class MoveMedium(SCSICommand):
         "invert": [0x01, 10],
     }
 
-    def __init__(self, opcode, xfer, source, dest, invert=0):
+    def __init__(
+        self, opcode: "OpCode", xfer: int, source: int, dest: int, invert: int = 0
+    ) -> None:
         """
         initialize a new instance
 

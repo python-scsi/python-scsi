@@ -1,18 +1,23 @@
 # coding: utf-8
 
 # Copyright (C) 2015 by Markus Rosjat<markus.rosjat@gmail.com>
-# SPDX-FileCopyrightText: 2014 The python-scsi Authors
+# SPDX-FileCopyrightText: 2014-2026 The python-scsi Authors
 #
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
+from typing import TYPE_CHECKING, Any, Dict
+
 from pyscsi.pyscsi.scsi_command import SCSICommand
+
+if TYPE_CHECKING:
+    from pyscsi.pyscsi.scsi_opcode import OpCode
 
 #
 # SCSI OpenCloseImportExportElement command and definitions
 #
 
 
-class OpenCloseImportExportElement(SCSICommand):
+class OpenCloseImportExportElement(SCSICommand[Dict[str, Any]]):
     """
     A class to hold information from a OpenCloseImportExportElement
     command to a scsi device
@@ -24,7 +29,7 @@ class OpenCloseImportExportElement(SCSICommand):
         "action_code": [0x1F, 4],
     }
 
-    def __init__(self, opcode, xfer, acode, **kwargs):
+    def __init__(self, opcode: "OpCode", xfer: int, acode: int, **kwargs: Any) -> None:
         """
         initialize a new instance
 

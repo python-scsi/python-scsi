@@ -1,0 +1,143 @@
+# SPDX-FileCopyrightText: 2026 The python-scsi Authors
+#
+# SPDX-License-Identifier: MIT
+
+name: container
+
+# master only. A new image is needed when the Containerfile changes, and a
+# change is only known to be good once it is merged -- feature branches build
+# the image locally instead with `podman build -f containers/Containerfile`.
+#
+# Tag builds come through container-release.yml, which calls this workflow:
+# path filters are not applied to tag pushes, so a `tags` filter here would
+# never match.
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'containers/Containerfile'
+      - '.github/workflows/container.yml'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # ghcr rejects an uppercase path.
+      - name: Resolve the image name
+        id: image
+        run: |
+          owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          ref="ghcr.io/${owner}/python-scsi-dev"
+          echo "ref=${ref}" >> "$GITHUB_OUTPUT"
+          {
+            echo 'tags<<TAGS'
+            echo "${ref}:latest"
+            case "$GITHUB_REF" in
+              refs/tags/*) echo "${ref}:${GITHUB_REF#refs/tags/}" ;;
+            esac
+            echo TAGS
+          } >> "$GITHUB_OUTPUT"
+
+      # `master` would cache on that literal string and keep whatever was built
+      # first; a SHA changes when upstream does, so the layer rebuilds.
+      - name: Resolve the transport revisions
+        id: transports
+        run: |
+          set -eu
+          for repo in cython-sgio cython-iscsi; do
+            sha=$(git ls-remote "https://github.com/python-scsi/${repo}.git" \
+                    refs/heads/master | cut -f1)
+            [ -n "$sha" ] || { echo "could not resolve ${repo} master" >&2; exit 1; }
+            echo "${repo}: ${sha}"
+            echo "${repo//-/_}=${sha}" >> "$GITHUB_OUTPUT"
+          done
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: containers
+          file: containers/Containerfile
+          build-args: |
+            SGIO_REF=${{ steps.transports.outputs.cython_sgio }}
+            ISCSI_REF=${{ steps.transports.outputs.cython_iscsi }}
+          platforms: linux/amd64
+          push: true
+          load: true
+          tags: ${{ steps.image.outputs.tags }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test the image
+        env:
+          IMAGE: ${{ steps.image.outputs.ref }}:latest
+        run: |
+          set -eu
+          echo "--- every runtime, with the transport builds it got ---"
+          docker run --rm "$IMAGE" bash -c '
+            for v in $PYSCSI_VERSIONS; do
+              "/opt/venv/$v/bin/python" -c "
+          import sgio, iscsi
+          from importlib.metadata import version
+          print(\"  python $v  cython-sgio %-24s cython-iscsi %s\"
+                % (version(\"cython-sgio\"), version(\"cython-iscsi\")))
+          "
+            done'
+
+          echo "--- harness commands are on PATH ---"
+          docker run --rm "$IMAGE" bash -c \
+            'command -v pyscsi-matrix pyscsi-report pyscsi-tgt-setup \
+                        pyscsi-verify-tools pyscsi-verify-iscsi'
+
+          echo "--- pyscsi-report parses its flags and rejects unknown ones ---"
+          docker run --rm "$IMAGE" pyscsi-report --help
+          if docker run --rm "$IMAGE" pyscsi-report --not-a-flag; then
+            echo "::error::pyscsi-report accepted an unknown flag"
+            exit 1
+          fi
+
+          echo "--- emulated targets come up with no repository mounted ---"
+          docker run --rm "$IMAGE" pyscsi-tgt-setup
+
+          echo "--- the repository's own tests pass in the image ---"
+          docker run --rm -v "$PWD:/src" -w /src "$IMAGE" pytest -q
+
+      # Two passes: delete-only-untagged-versions makes the action disregard
+      # ignore-versions.
+      - name: Delete untagged images
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: python-scsi-dev
+          package-type: container
+          delete-only-untagged-versions: true
+          min-versions-to-keep: 0
+
+      - name: Delete superseded images
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: python-scsi-dev
+          package-type: container
+          min-versions-to-keep: 3
+          ignore-versions: '^(latest|v?[0-9]+\.[0-9]+\.[0-9]+)$'

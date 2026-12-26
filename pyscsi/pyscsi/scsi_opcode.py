@@ -1,90 +1,50 @@
 # coding: utf-8
 
 # Copyright (C) 2015 by Markus Rosjat<markus.rosjat@gmail.com>
-# SPDX-FileCopyrightText: 2014 The python-scsi Authors
+# SPDX-FileCopyrightText: 2014-2026 The python-scsi Authors
 #
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
-from pyscsi.utils.enum import Enum
+from typing import Mapping, Optional
+
+from pyscsi.utils.table import Table, ValueTable
+
+__all__ = [
+    "OpCode",
+    "OpcodeTable",
+]
 
 
-class OpCode(object):
+class OpCode:
     """
     A class to hold information about a scsi operation code
     """
 
-    _name = ""
-    _code = 0xFF
-    _serviceaction = None
+    __slots__ = ("name", "value", "serviceaction")
 
-    def __init__(self, name, code, serviceaction):
+    def __init__(
+        self,
+        name: str,
+        code: int,
+        serviceaction: Optional[Mapping[str, int]] = None,
+    ) -> None:
         """
         initialize a new instance
 
         :param name: a string representing the name of the operation code
         :param code: a hexadecimal value representing the value associated with the operation code
-        :param serviceaction: a Enum with service actions supported by the command associtaed with the operation code
+        :param serviceaction: a mapping of service actions supported by the command
+                              associated with the operation code
         """
-        self._name = name
-        self._code = code
-        self._serviceaction = Enum(serviceaction)
+        self.name = name
+        self.value = code
+        self.serviceaction = ValueTable(dict(serviceaction or {}))
 
-    def __str__(self):
-        return "%s - %x" % (self.name, self.value)
+    def __repr__(self) -> str:
+        return f"{self.name} - {self.value:x}"
 
-    def __repr__(self):
-        return "%s - %x" % (self.name, self.value)
+    __str__ = __repr__
 
-    @property
-    def name(self):
-        """
-        getter method of the name property
 
-        :return: a  string
-        """
-        return self._name
-
-    @name.setter
-    def name(self, value):
-        """
-        setter method of the name property
-
-        :param value: a string
-        """
-        self._name = value
-
-    @property
-    def value(self):
-        """
-        getter method of the value property
-
-        :return: a hex value
-        """
-        return self._code
-
-    @value.setter
-    def value(self, value):
-        """
-        setter method of the value property
-
-        :param value: a hex value
-        """
-        self._code = value
-
-    @property
-    def serviceaction(self):
-        """
-        getter method of the serviceaction property
-
-        :return: a Enum object
-        """
-        return self._serviceaction
-
-    @serviceaction.setter
-    def serviceaction(self, value):
-        """
-        setter method of the serviceaction property
-
-        :param value: a Enum object
-        """
-        self._serviceaction = value
+class OpcodeTable(Table[OpCode]):
+    """``name -> OpCode``, one per device type (spc, sbc, ssc, smc, mmc)."""

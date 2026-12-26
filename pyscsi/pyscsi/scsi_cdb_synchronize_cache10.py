@@ -1,11 +1,16 @@
 # coding: utf-8
 
 # Copyright (C) 2024 by Brian Meagher<brian.meagher@ixsystems.com>
-# SPDX-FileCopyrightText: 2014 The python-scsi Authors
+# SPDX-FileCopyrightText: 2014-2026 The python-scsi Authors
 #
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
+from typing import TYPE_CHECKING, Any, Dict
+
 from pyscsi.pyscsi.scsi_command import SCSICommand
+
+if TYPE_CHECKING:
+    from pyscsi.pyscsi.scsi_opcode import OpCode
 
 #
 # SCSI SYNCHRONIZE CACHE 10 command and definitions
@@ -14,7 +19,7 @@ from pyscsi.pyscsi.scsi_command import SCSICommand
 #
 
 
-class SynchronizeCache10(SCSICommand):
+class SynchronizeCache10(SCSICommand[Dict[str, Any]]):
     """
     A class to send a Synchronize Cache (10) command to a scsi device
     """
@@ -27,7 +32,9 @@ class SynchronizeCache10(SCSICommand):
         "numblks": [0xFFFF, 7],
     }
 
-    def __init__(self, opcode, lba, numblks, immed=0, group=0):
+    def __init__(
+        self, opcode: "OpCode", lba: int, numblks: int, immed: int = 0, group: int = 0
+    ) -> None:
         """
         initialize a new instance
 

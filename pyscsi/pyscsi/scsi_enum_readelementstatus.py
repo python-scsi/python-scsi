@@ -1,7 +1,7 @@
 # coding: utf-8
 
 # Copyright (C) 2014 by Ronnie Sahlberg<ronniesahlberg@gmail.com>
-# SPDX-FileCopyrightText: 2014 The python-scsi Authors
+# SPDX-FileCopyrightText: 2014-2026 The python-scsi Authors
 #
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
@@ -9,7 +9,7 @@ __all__ = [
     "ELEMENT_TYPE",
 ]
 
-from pyscsi.utils.enum import Enum
+from pyscsi.utils.table import ValueTable
 
 #
 # Element Type Code
@@ -22,4 +22,4 @@ _element_type = {
     "DATA_TRANSFER": 0x04,
 }
 
-ELEMENT_TYPE = Enum(_element_type)
+ELEMENT_TYPE = ValueTable(_element_type)

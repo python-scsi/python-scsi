@@ -1,23 +1,29 @@
 # coding: utf-8
 
 # Copyright (C) 2022 by Erick <Eric-1128@outlook.com>
-# SPDX-FileCopyrightText: 2014 The python-scsi Authors
+# SPDX-FileCopyrightText: 2014-2026 The python-scsi Authors
 #
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
+
 from pyscsi.pyscsi.scsi_command import SCSICommand
+from pyscsi.utils.typedefs import CheckDict
+
+if TYPE_CHECKING:
+    from pyscsi.pyscsi.scsi_opcode import OpCode
 
 #
 # SCSI ata-pass-through command and definitions
 #
 
 
-class ATAPassThrough12(SCSICommand):
+class ATAPassThrough12(SCSICommand[Dict[str, Any]]):
     """
     A class to send a ATAPassThrough12 command to a ata device
     """
 
-    _cdb_bits = {
+    _cdb_bits: CheckDict = {
         "opcode": [0xFF, 0],
         "protocol": [0x1E, 1],
         "t_length": [0x03, 2],
@@ -36,24 +42,24 @@ class ATAPassThrough12(SCSICommand):
 
     def __init__(
         self,
-        opcode,
-        protocal,
-        t_length,
-        byte_block,
-        t_dir,
-        t_type,
-        off_line,
-        fetures,
-        count,
-        lba,
-        command,
-        blocksize=0,
-        extra_tl=None,
-        ck_cond=0,
-        device=0x00,
-        control=0,
-        data=None,
-    ):
+        opcode: "OpCode",
+        protocal: int,
+        t_length: int,
+        byte_block: int,
+        t_dir: int,
+        t_type: int,
+        off_line: int,
+        fetures: int,
+        count: int,
+        lba: int,
+        command: int,
+        blocksize: int = 0,
+        extra_tl: Optional[int] = None,
+        ck_cond: int = 0,
+        device: int = 0x00,
+        control: int = 0,
+        data: Optional[bytearray] = None,
+    ) -> None:
         """
         initialize a new instance
 
@@ -140,7 +146,7 @@ class ATAPassThrough12(SCSICommand):
         )
 
     @staticmethod
-    def scsi_to_ata_lba_convert(lba):
+    def scsi_to_ata_lba_convert(lba: int) -> int:
         """
         This function converts the lba to the ATAPassThrough12->lba field.
 

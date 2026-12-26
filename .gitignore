@@ -1,11 +1,33 @@
-# SPDX-FileCopyrightText: 2020 The python-scsi Authors
+# SPDX-FileCopyrightText: 2020-2026 The python-scsi Authors
 #
 # SPDX-License-Identifier: MIT
 
+# Byte-compiled / cache
 *.pyc
+__pycache__/
+
+# Editor / OS noise
 *~
-/*.egg-info/
-/.mypy_cache/
+
+# Build artifacts
+*.egg-info/
 /build/
 /dist/
-__pycache__/
+
+# Tool caches
+/.mypy_cache/
+/.pytest_cache/
+/.ruff_cache/
+
+# Virtual environments
+/.venv/
+/venv/
+
+# Coverage
+/.coverage
+/.coverage.*
+/htmlcov/
+
+# Verification transcripts written by pyscsi-report.
+VERIFICATION.txt
+REPORT-*.txt
