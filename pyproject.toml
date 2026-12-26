@@ -46,7 +46,7 @@ Source = "https://github.com/python-scsi/python-scsi"
 Issues = "https://github.com/python-scsi/python-scsi/issues"
 
 [project.optional-dependencies]
-iscsi = ["cython-iscsi"]
+iscsi = ["cython-iscsi>=1.1.0"]
 sgio = ["cython-sgio>=1.1.2"]
 dev = [
   # black and isort are pinned to the exact revs in .pre-commit-config.yaml so
