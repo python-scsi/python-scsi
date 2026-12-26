@@ -53,7 +53,7 @@ dev = [
   # a standalone run cannot format differently from the hook. Bump each in both
   # files together. isort reads [tool.isort] below with no extra packages -- it
   # vendors tomli for Python versions that lack stdlib tomllib.
-  "black==24.4.2",
+  "black==26.10.1",
   "build",
   "isort==5.13.2",
   "mypy>=1.11",
